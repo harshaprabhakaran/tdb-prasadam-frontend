@@ -7,6 +7,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    env: { TZ: 'Asia/Kolkata' },
     server: { deps: { inline: ['redux-persist'] } },
     setupFiles: './src/setupTests.ts',
   },
