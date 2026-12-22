@@ -1,0 +1,21 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-background: #faf6ef;
+  --color-surface: #ffffff;
+  --color-ink: #2b1d1a;
+  --color-muted: #665650;
+  --color-line: #e2d6c4;
+  --color-primary: #7a1f2b;
+  --color-primary-dark: #5c1520;
+  --color-brass: #80590f;
+  --color-brass-light: #f3e6c8;
+  --color-danger: #b3261e;
+  --color-success: #256b3a;
+}
+
+@layer base {
+  body {
+    @apply min-h-screen bg-background text-ink;
+  }
+}
