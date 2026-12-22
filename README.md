@@ -47,7 +47,15 @@ npm test
 npm run build
 ```
 
-`npm run preview` serves the built app.
+`npm test` runs every test once. `npm run preview` serves the built app.
+
+## Folders
+
+- `src/api`: types, sample data, the mock API and the RTK Query hooks
+- `src/store`: the store and the cart
+- `src/pages`: one file for each page, with its tests beside it
+- `src/components`: pieces used by the pages
+- `src/utils`: formatting, form and filter rules, focus helper
 
 ## Pull requests
 
