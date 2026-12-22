@@ -58,9 +58,9 @@ export default function ConfirmDialog({
             </AlertDialog.Cancel>
             <button
               type="button"
-              disabled={isPending}
-              onClick={onConfirm}
-              className="min-h-11 cursor-pointer rounded-md bg-primary px-4 font-medium text-white hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
+              aria-disabled={isPending}
+              onClick={() => !isPending && onConfirm()}
+              className="min-h-11 cursor-pointer rounded-md bg-primary px-4 font-medium text-white hover:bg-primary-dark aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
             >
               {confirmLabel}
             </button>
