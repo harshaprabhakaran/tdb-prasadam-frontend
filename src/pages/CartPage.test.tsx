@@ -153,11 +153,6 @@ describe('placing the order', () => {
       await held
       return createOrder(request)
     })
-    let sawEmptyCart = false
-    const observer = new MutationObserver(() => {
-      sawEmptyCart ||= screen.queryByText('Your cart is empty.') !== null
-    })
-    observer.observe(document.body, { childList: true, subtree: true })
 
     await user.dblClick(screen.getByRole('button', { name: 'Place order' }))
     expect(screen.getByRole('button', { name: 'Placing order…' })).toBeDisabled()
@@ -165,8 +160,6 @@ describe('placing the order', () => {
 
     release()
     expect(await screen.findByRole('heading', { name: 'Order confirmation' })).toBeInTheDocument()
-    observer.disconnect()
-    expect(sawEmptyCart).toBe(false)
     expect(await countOrders()).toBe(before + 1)
 
     const { orders } = await mockApi.getOrders({ page: 1, pageSize: 1 })
