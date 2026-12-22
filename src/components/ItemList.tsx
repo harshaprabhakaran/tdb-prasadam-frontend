@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { usePlaceOrder } from '../api/prasadamApi'
 import type { Item, Temple } from '../api/types'
 import { itemAdded, MAX_QUANTITY, selectCart } from '../store/cartSlice'
 import { useAppDispatch, useAppSelector } from '../store/store'
@@ -15,6 +16,7 @@ type ItemListProps = {
 export default function ItemList({ temple, items, search }: ItemListProps) {
   const dispatch = useAppDispatch()
   const cart = useAppSelector(selectCart)
+  const { isPlacing } = usePlaceOrder()
   const [pendingItem, setPendingItem] = useState<Item | null>(null)
   const activeItems = items.filter((item) => item.isActive)
 
@@ -55,7 +57,7 @@ export default function ItemList({ temple, items, search }: ItemListProps) {
               <button
                 type="button"
                 aria-label={`Add ${item.name}`}
-                disabled={quantity === MAX_QUANTITY}
+                disabled={isPlacing || quantity === MAX_QUANTITY}
                 onClick={() => addItem(item)}
                 className="min-h-11 cursor-pointer rounded-md bg-primary px-5 font-medium text-white hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
               >
