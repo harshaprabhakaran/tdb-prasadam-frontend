@@ -75,6 +75,7 @@ export default function ItemList({ temple, items, search }: ItemListProps) {
         cancelLabel="Keep my cart"
         onConfirm={() => {
           if (pendingItem) dispatch(itemAdded({ temple, item: pendingItem }))
+          setPendingItem(null)
         }}
         onClose={() => setPendingItem(null)}
       />

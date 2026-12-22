@@ -7,6 +7,8 @@ type ConfirmDialogProps = {
   description: string
   confirmLabel: string
   cancelLabel: string
+  isPending?: boolean
+  error?: string
   onConfirm: () => void
   onClose: () => void
 }
@@ -17,6 +19,8 @@ export default function ConfirmDialog({
   description,
   confirmLabel,
   cancelLabel,
+  isPending = false,
+  error,
   onConfirm,
   onClose,
 }: ConfirmDialogProps) {
@@ -28,7 +32,7 @@ export default function ConfirmDialog({
   }
 
   return (
-    <AlertDialog.Root open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
+    <AlertDialog.Root open={open} onOpenChange={(isOpen) => !isOpen && !isPending && onClose()}>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="fixed inset-0 bg-ink/50" />
         <AlertDialog.Content
@@ -40,16 +44,26 @@ export default function ConfirmDialog({
         >
           <AlertDialog.Title className="text-lg font-semibold text-primary">{title}</AlertDialog.Title>
           <AlertDialog.Description className="mt-2 text-muted">{description}</AlertDialog.Description>
+          {error && (
+            <p role="alert" className="mt-3 text-danger">
+              {error}
+            </p>
+          )}
           <div className="mt-6 flex flex-wrap justify-end gap-3">
-            <AlertDialog.Cancel className="min-h-11 cursor-pointer rounded-md border border-muted px-4 font-medium">
+            <AlertDialog.Cancel
+              disabled={isPending}
+              className="min-h-11 cursor-pointer rounded-md border border-muted px-4 font-medium disabled:cursor-not-allowed disabled:opacity-50"
+            >
               {cancelLabel}
             </AlertDialog.Cancel>
-            <AlertDialog.Action
+            <button
+              type="button"
+              disabled={isPending}
               onClick={onConfirm}
-              className="min-h-11 cursor-pointer rounded-md bg-primary px-4 font-medium text-white hover:bg-primary-dark"
+              className="min-h-11 cursor-pointer rounded-md bg-primary px-4 font-medium text-white hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
             >
               {confirmLabel}
-            </AlertDialog.Action>
+            </button>
           </div>
         </AlertDialog.Content>
       </AlertDialog.Portal>
