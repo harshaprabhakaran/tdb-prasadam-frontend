@@ -1,7 +1,14 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import Layout from './components/Layout'
+import ItemsPage from './pages/ItemsPage'
+
 export default function App() {
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-2xl font-semibold text-primary">Prasadam Pre-order</h1>
-    </main>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<ItemsPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   )
 }

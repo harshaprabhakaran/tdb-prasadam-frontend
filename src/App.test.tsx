@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react'
-import App from './App'
+import { screen } from '@testing-library/react'
+import { renderApp } from './testUtils'
 
-test('shows the app heading', () => {
-  render(<App />)
-  expect(screen.getByRole('heading', { name: 'Prasadam Pre-order' })).toBeInTheDocument()
+test('an unknown address opens the items page', async () => {
+  renderApp('/unknown')
+  expect(screen.getByRole('link', { name: 'Prasadam Pre-order' })).toHaveAttribute('href', '/')
+  expect(await screen.findByRole('heading', { name: 'Prasadam items' })).toBeInTheDocument()
 })
