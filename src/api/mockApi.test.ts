@@ -32,6 +32,7 @@ function buildRequest(changes: Partial<CreateOrderRequest> = {}): CreateOrderReq
 afterEach(() => {
   vi.useRealTimers()
   vi.restoreAllMocks()
+  vi.unstubAllEnvs()
 })
 
 describe('network behaviour', () => {
@@ -57,6 +58,18 @@ describe('network behaviour', () => {
     await expect(getTemples()).rejects.toThrow('did not respond')
     random.mockReturnValue(0.1)
     await expect(getTemples()).resolves.toHaveLength(2)
+  })
+
+  test('fails 10% of calls when no rate is set', async () => {
+    vi.stubEnv('VITE_API_FAILURE_RATE', undefined)
+    vi.resetModules()
+    const freshApi = await import('./mockApi')
+    freshApi.setMockNetwork({ minDelay: 0, maxDelay: 0 })
+
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.09)
+    await expect(freshApi.getTemples()).rejects.toThrow('did not respond')
+    random.mockReturnValue(0.1)
+    await expect(freshApi.getTemples()).resolves.toHaveLength(2)
   })
 
   test('a failed call changes nothing', async () => {
