@@ -155,6 +155,19 @@ describe('placing the order', () => {
     return release
   }
 
+  test('a new order appears in an orders list that was already open', async () => {
+    const { user } = await openFilledCart()
+    await user.click(screen.getByRole('link', { name: 'Orders' }))
+    await screen.findByRole('table')
+    await user.click(screen.getByRole('link', { name: 'Cart (3)' }))
+    await fillForm(user)
+    await user.click(screen.getByRole('button', { name: 'Place order' }))
+    const orderNumber = (await screen.findByText(/^PRD-/)).textContent
+
+    await user.click(screen.getByRole('link', { name: 'Orders' }))
+    expect(await screen.findByText(orderNumber)).toBeInTheDocument()
+  })
+
   test('a double click creates one order, shows it and empties the cart', async () => {
     const { user, before } = await openFilledCart()
     const release = holdCreateOrder()
