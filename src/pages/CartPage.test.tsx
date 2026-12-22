@@ -64,7 +64,13 @@ describe('cart', () => {
 
   test.each([
     ['unreadable', '{'],
-    ['invalid', JSON.stringify({ temple: 'null', lines: JSON.stringify([{ itemId: 'x' }]) })],
+    [
+      'invalid',
+      JSON.stringify({
+        temple: JSON.stringify({ id: 'sabarimala', name: 'Sabarimala Temple' }),
+        lines: JSON.stringify([{ itemId: 'sab-aravana' }]),
+      }),
+    ],
   ])('starts empty when the saved cart is %s', async (_, saved) => {
     localStorage.setItem('persist:prasadam-cart', saved)
     await renderApp('/cart')
