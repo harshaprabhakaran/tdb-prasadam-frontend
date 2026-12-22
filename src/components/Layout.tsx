@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type MouseEvent } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { selectCartCount } from '../store/cartSlice'
 import { useAppSelector } from '../store/store'
@@ -8,6 +8,7 @@ export default function Layout() {
   const cartCount = useAppSelector(selectCartCount)
   const { pathname } = useLocation()
   const lastPathname = useRef(pathname)
+  const mainRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     if (lastPathname.current === pathname) return
@@ -15,10 +16,16 @@ export default function Layout() {
     focusHeading()
   }, [pathname])
 
+  function skipToContent(event: MouseEvent) {
+    event.preventDefault()
+    mainRef.current?.focus()
+  }
+
   return (
     <>
       <a
         href="#main"
+        onClick={skipToContent}
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus:rounded-md focus:bg-surface focus:px-4 focus:py-3 focus:font-medium focus:text-primary"
       >
         Skip to content
@@ -43,7 +50,7 @@ export default function Layout() {
           </nav>
         </div>
       </header>
-      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-6 sm:py-8">
+      <main ref={mainRef} id="main" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-6 sm:py-8">
         <Outlet />
       </main>
     </>

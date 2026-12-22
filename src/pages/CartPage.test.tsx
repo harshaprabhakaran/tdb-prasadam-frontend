@@ -190,6 +190,18 @@ describe('placing the order', () => {
     expect(screen.getByText('Your cart is empty.')).toBeInTheDocument()
   })
 
+  test('the skip link moves to the content and keeps the confirmation', async () => {
+    const { user } = await openFilledCart()
+    await user.click(screen.getByRole('button', { name: 'Place order' }))
+    const orderNumber = await screen.findByText(/^PRD-/)
+
+    screen.getByRole('link', { name: 'Skip to content' }).focus()
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('main')).toHaveFocus()
+    expect(window.location.hash).toBe('')
+    expect(orderNumber).toBeInTheDocument()
+  })
+
   test('a failure keeps the cart and form, and a retry works', async () => {
     const { user, before } = await openFilledCart()
     mockApi.setMockNetwork({ failureRate: 1 })
