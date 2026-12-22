@@ -9,6 +9,7 @@ export default function ItemsPage() {
   const templesQuery = useGetTemplesQuery(undefined)
   const temples = templesQuery.data ?? []
   const templeId = temples.find(({ id }) => id === searchParams.get('temple'))?.id ?? temples.at(0)?.id
+  const search = searchParams.get('search') ?? ''
   const itemsQuery = useGetItemsQuery(templeId ?? skipToken)
 
   function updateParam(name: string, value: string, replace: boolean) {
@@ -32,7 +33,7 @@ export default function ItemsPage() {
     }
     if (templesQuery.isLoading) return <StatusMessage message="Loading temples…" />
     if (!itemsQuery.currentData) return <StatusMessage message="Loading prasadam items…" />
-    return <ItemList items={itemsQuery.currentData} />
+    return <ItemList items={itemsQuery.currentData} search={search.trim()} />
   }
 
   return (
@@ -55,6 +56,15 @@ export default function ItemsPage() {
               </option>
             ))}
           </select>
+        </label>
+        <label className="grid gap-1 font-medium">
+          Search items
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => updateParam('search', event.target.value, true)}
+            className="min-h-11 w-full rounded-md border border-muted bg-surface px-3 font-normal"
+          />
         </label>
       </div>
 
