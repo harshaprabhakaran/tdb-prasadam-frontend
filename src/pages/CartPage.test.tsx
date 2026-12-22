@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { addDays, format, subDays } from 'date-fns'
 import * as mockApi from '../api/mockApi'
@@ -161,7 +161,7 @@ describe('placing the order', () => {
 
     await user.dblClick(screen.getByRole('button', { name: 'Place order' }))
     expect(screen.getByRole('button', { name: 'Placing order…' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Remove Aravana' })).toBeDisabled()
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Remove Aravana' })).toBeDisabled())
 
     release()
     expect(await screen.findByRole('heading', { name: 'Order confirmation' })).toBeInTheDocument()
