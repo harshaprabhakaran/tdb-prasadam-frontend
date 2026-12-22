@@ -22,9 +22,13 @@ test('typing "ara" shows Aravana and hides items that do not match', async () =>
   renderApp()
   await screen.findByText('Appam')
 
-  await user.type(screen.getByRole('searchbox', { name: 'Search items' }), 'ara')
+  const search = screen.getByRole('searchbox', { name: 'Search items' })
+  await user.type(search, 'ara')
   expect(screen.getAllByRole('listitem')).toHaveLength(1)
   expect(screen.getByText('Aravana')).toBeInTheDocument()
+
+  await user.clear(search)
+  expect(screen.getByText('Appam')).toBeInTheDocument()
 })
 
 test('ignores case and outer spaces in the search', async () => {

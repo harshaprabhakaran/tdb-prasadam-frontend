@@ -3,7 +3,7 @@ import { addDays, format, startOfToday } from 'date-fns'
 import type { Counter, Item, Order, OrderStatus, Temple } from './types'
 
 export const temples: Temple[] = [
-  { id: 'sabarimala', name: 'Sabarimala Sree Dharma Sastha Temple' },
+  { id: 'sabarimala', name: 'Sabarimala Temple' },
   { id: 'ettumanoor', name: 'Ettumanoor Mahadeva Temple' },
 ]
 

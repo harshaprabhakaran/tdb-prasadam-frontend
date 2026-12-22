@@ -45,6 +45,7 @@ export default function ItemsPage() {
         <label className="grid gap-1 font-medium">
           Temple
           <select
+            name="temple"
             value={templeId ?? ''}
             disabled={temples.length === 0}
             onChange={(event) => updateParam('temple', event.target.value, false)}
@@ -61,6 +62,7 @@ export default function ItemsPage() {
           Search items
           <input
             type="search"
+            name="search"
             value={search}
             onChange={(event) => updateParam('search', event.target.value, true)}
             className="min-h-11 w-full rounded-md border border-muted bg-surface px-3 font-normal"
