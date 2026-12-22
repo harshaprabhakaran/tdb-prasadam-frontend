@@ -175,9 +175,11 @@ describe('placing the order', () => {
     await user.dblClick(screen.getByRole('button', { name: 'Place order' }))
     expect(screen.getByRole('button', { name: 'Placing order…' })).toHaveAttribute('aria-disabled', 'true')
     await waitFor(() => expect(screen.getByRole('button', { name: 'Remove Aravana' })).toBeDisabled())
+    await user.type(screen.getByLabelText('Name'), '{Enter}{Enter}')
 
     release()
     expect(await screen.findByRole('heading', { name: 'Order confirmation' })).toBeInTheDocument()
+    expect(mockApi.createOrder).toHaveBeenCalledOnce()
     expect(await countOrders()).toBe(before + 1)
 
     const { orders } = await mockApi.getOrders({ page: 1, pageSize: 1 })
