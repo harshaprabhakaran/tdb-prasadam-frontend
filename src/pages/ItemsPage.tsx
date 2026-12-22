@@ -2,6 +2,7 @@ import { skipToken } from '@reduxjs/toolkit/query'
 import { useSearchParams } from 'react-router-dom'
 import { useGetItemsQuery, useGetTemplesQuery } from '../api/prasadamApi'
 import ItemList from '../components/ItemList'
+import PageHeading from '../components/PageHeading'
 import StatusMessage from '../components/StatusMessage'
 
 export default function ItemsPage() {
@@ -38,7 +39,7 @@ export default function ItemsPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold text-primary">Prasadam items</h1>
+      <PageHeading title="Prasadam items" />
       <p className="mt-1 text-muted">Choose a temple to see its prasadam and prices.</p>
 
       <div className="my-6 grid gap-4 sm:grid-cols-2">

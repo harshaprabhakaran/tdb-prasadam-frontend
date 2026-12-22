@@ -2,7 +2,7 @@
 
 A small web app for a temple board. Devotees choose a temple, pick prasadam items, and pre-order them for collection at a temple counter. Staff can see the orders and cancel them.
 
-The `main` branch starts as the base project. Each feature arrives in its own pull request, listed below.
+Each feature arrived in its own pull request, listed below.
 
 ## Stack
 
@@ -47,14 +47,22 @@ npm test
 npm run build
 ```
 
-`npm run preview` serves the built app.
+`npm test` runs every test once. `npm run preview` serves the built app.
+
+## Folders
+
+- `src/api`: types, sample data, the mock API and the RTK Query hooks
+- `src/store`: the store and the cart
+- `src/pages`: one file for each page, with its tests beside it
+- `src/components`: pieces used by the pages
+- `src/utils`: formatting, form and filter rules, focus helper
 
 ## Pull requests
 
 The five problems ship as five pull requests, one for each:
 
-1. Items list
-2. Cart and order form
-3. Order confirmation
-4. Orders list
-5. Mobile and accessibility
+1. [Items list](https://github.com/harshaprabhakaran/tdb-prasadam-frontend/pull/6)
+2. [Cart and order form](https://github.com/harshaprabhakaran/tdb-prasadam-frontend/pull/7)
+3. [Order confirmation](https://github.com/harshaprabhakaran/tdb-prasadam-frontend/pull/8)
+4. [Orders list](https://github.com/harshaprabhakaran/tdb-prasadam-frontend/pull/9)
+5. [Mobile and accessibility](https://github.com/harshaprabhakaran/tdb-prasadam-frontend/pull/10)

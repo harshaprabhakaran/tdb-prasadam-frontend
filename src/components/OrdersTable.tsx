@@ -15,7 +15,7 @@ type CellProps = {
 
 function Cell({ label, children }: CellProps) {
   return (
-    <td className="flex gap-3 py-1 lg:table-cell lg:px-3 lg:py-3">
+    <td role="cell" className="flex gap-3 py-1 lg:table-cell lg:px-3 lg:py-3">
       <span className="w-28 shrink-0 text-sm text-muted lg:hidden">{label}</span>
       <div className="min-w-0 break-words">{children}</div>
     </td>
@@ -31,24 +31,26 @@ type OrdersTableProps = {
 export default function OrdersTable({ orders, isUpdating, onCancel }: OrdersTableProps) {
   return (
     <table
+      role="table"
       aria-label="Orders"
       aria-busy={isUpdating}
       className="block w-full text-left aria-busy:opacity-60 lg:table lg:bg-surface"
     >
-      <thead className="hidden border-b border-line text-sm text-muted lg:table-header-group">
-        <tr>
+      <thead role="rowgroup" className="hidden border-b border-line text-sm text-muted lg:table-header-group">
+        <tr role="row">
           {['Order number', 'Collection date', 'Devotee', 'Phone', 'Items', 'Total', 'Status', 'Action'].map(
             (heading) => (
-              <th key={heading} scope="col" className="px-3 py-3 font-medium">
+              <th key={heading} role="columnheader" scope="col" className="px-3 py-3 font-medium">
                 {heading}
               </th>
             ),
           )}
         </tr>
       </thead>
-      <tbody className="grid gap-3 lg:table-row-group">
+      <tbody role="rowgroup" className="grid gap-3 lg:table-row-group">
         {orders.map((order) => (
           <tr
+            role="row"
             key={order.id}
             className="block rounded-lg border border-line bg-surface p-4 align-top lg:table-row lg:rounded-none lg:border-0 lg:border-b"
           >
@@ -73,14 +75,14 @@ export default function OrdersTable({ orders, isUpdating, onCancel }: OrdersTabl
                 {order.status}
               </span>
             </Cell>
-            <td className="block lg:table-cell lg:px-3 lg:py-1">
+            <td role="cell" className="block lg:table-cell lg:px-3 lg:py-1">
               {order.status === 'Placed' && (
                 <button
                   type="button"
                   aria-label={`Cancel order ${order.id}`}
-                  disabled={isUpdating}
-                  onClick={() => onCancel(order)}
-                  className="min-h-11 cursor-pointer font-medium whitespace-nowrap text-danger underline disabled:cursor-not-allowed"
+                  aria-disabled={isUpdating}
+                  onClick={() => !isUpdating && onCancel(order)}
+                  className="min-h-11 cursor-pointer font-medium whitespace-nowrap text-danger underline aria-disabled:cursor-not-allowed"
                 >
                   Cancel order
                 </button>

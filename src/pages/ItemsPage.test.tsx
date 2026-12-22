@@ -97,7 +97,7 @@ describe('adding to the cart', () => {
     const add = await screen.findByRole('button', { name: 'Add Aravana' })
     for (let count = 0; count < 21; count += 1) await user.click(add)
     expect(screen.getByText('20 in cart (maximum)')).toBeInTheDocument()
-    expect(add).toBeDisabled()
+    expect(add).toHaveAttribute('aria-disabled', 'true')
   })
 
   test('keeps the cart when a new one is declined', async () => {

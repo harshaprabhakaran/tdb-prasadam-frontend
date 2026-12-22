@@ -7,10 +7,11 @@ import {
   selectCartTotal,
 } from '../store/cartSlice'
 import { useAppDispatch, useAppSelector } from '../store/store'
+import { focusHeading } from '../utils/focusHeading'
 import { formatRupees } from '../utils/format'
 
 const stepButton =
-  'size-11 cursor-pointer rounded-md border border-muted text-lg disabled:cursor-not-allowed disabled:opacity-40'
+  'size-11 cursor-pointer rounded-md border border-muted text-lg disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40'
 
 export default function CartLines() {
   const dispatch = useAppDispatch()
@@ -20,7 +21,7 @@ export default function CartLines() {
 
   return (
     <div className="rounded-lg border border-line bg-surface px-4">
-      <ul className="divide-y divide-line">
+      <ul role="list" className="divide-y divide-line">
         {lines.map(({ itemId, name, price, quantity }) => (
           <li key={itemId} className="grid gap-3 py-4">
             <div className="flex justify-between gap-4">
@@ -34,17 +35,19 @@ export default function CartLines() {
               <button
                 type="button"
                 aria-label={`One less ${name}`}
-                disabled={isPlacing || quantity === 1}
+                disabled={isPlacing}
+                aria-disabled={quantity === 1}
                 onClick={() => dispatch(quantityChanged({ itemId, quantity: quantity - 1 }))}
                 className={stepButton}
               >
                 −
               </button>
-              <span className="w-8 text-center">{quantity}</span>
+              <span aria-live="polite" className="w-8 text-center">{quantity}</span>
               <button
                 type="button"
                 aria-label={`One more ${name}`}
-                disabled={isPlacing || quantity === MAX_QUANTITY}
+                disabled={isPlacing}
+                aria-disabled={quantity === MAX_QUANTITY}
                 onClick={() => dispatch(quantityChanged({ itemId, quantity: quantity + 1 }))}
                 className={stepButton}
               >
@@ -54,7 +57,10 @@ export default function CartLines() {
                 type="button"
                 aria-label={`Remove ${name}`}
                 disabled={isPlacing}
-                onClick={() => dispatch(itemRemoved(itemId))}
+                onClick={() => {
+                  focusHeading()
+                  dispatch(itemRemoved(itemId))
+                }}
                 className="ml-auto min-h-11 cursor-pointer px-2 font-medium text-danger underline disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Remove

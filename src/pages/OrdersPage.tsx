@@ -6,13 +6,15 @@ import type { Order } from '../api/types'
 import ConfirmDialog from '../components/ConfirmDialog'
 import OrderFilterBar from '../components/OrderFilterBar'
 import OrdersTable from '../components/OrdersTable'
+import PageHeading from '../components/PageHeading'
 import StatusMessage from '../components/StatusMessage'
+import { focusHeading } from '../utils/focusHeading'
 import { orderFiltersSchema, toPhoneDigits } from '../utils/orderFilters'
 
 const PAGE_SIZE = 10
 
 const pageButton =
-  'min-h-11 cursor-pointer rounded-md border border-muted px-4 font-medium disabled:cursor-not-allowed disabled:opacity-40'
+  'min-h-11 cursor-pointer rounded-md border border-muted px-4 font-medium aria-disabled:cursor-not-allowed aria-disabled:opacity-40'
 
 export default function OrdersPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -54,6 +56,10 @@ export default function OrdersPage() {
     setSearchParams(next, { replace: true })
   }, [isPastLastPage, lastPage, searchParams, setSearchParams])
 
+  useEffect(() => {
+    if (cancelledId && !isUpdating && document.activeElement === document.body) focusHeading()
+  }, [cancelledId, isUpdating])
+
   function closeDialog() {
     setOrderToCancel(null)
     cancellation.reset()
@@ -86,8 +92,8 @@ export default function OrdersPage() {
         <nav aria-label="Pages" className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
-            disabled={page <= 1}
-            onClick={() => updateParam('page', String(page - 1))}
+            aria-disabled={page <= 1}
+            onClick={() => page > 1 && updateParam('page', String(page - 1))}
             className={pageButton}
           >
             Previous
@@ -97,8 +103,8 @@ export default function OrdersPage() {
           </span>
           <button
             type="button"
-            disabled={page >= lastPage}
-            onClick={() => updateParam('page', String(page + 1))}
+            aria-disabled={page >= lastPage}
+            onClick={() => page < lastPage && updateParam('page', String(page + 1))}
             className={pageButton}
           >
             Next
@@ -110,7 +116,7 @@ export default function OrdersPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold text-primary">Orders</h1>
+      <PageHeading title="Orders" />
       <p className="mt-1 text-muted">Look up an order when a devotee comes to collect.</p>
 
       <OrderFilterBar

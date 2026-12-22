@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import { z } from 'zod'
+import PageHeading from '../components/PageHeading'
 import StatusMessage from '../components/StatusMessage'
 import { formatDate, formatRupees } from '../utils/format'
 
@@ -19,7 +20,7 @@ export default function ConfirmationPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold text-primary">Order confirmation</h1>
+      <PageHeading title="Order confirmation" />
       {order ? (
         <>
           <p className="mt-1 text-success">Your order is placed. Show the order number at the counter.</p>
@@ -42,7 +43,7 @@ export default function ConfirmationPage() {
                 <dd className="font-medium">{order.templeName}</dd>
               </div>
             </dl>
-            <ul className="border-t border-line py-4">
+            <ul role="list" className="border-t border-line py-4">
               {order.lines.map((line) => (
                 <li key={line.itemId} className="flex justify-between gap-4 py-1">
                   <span>

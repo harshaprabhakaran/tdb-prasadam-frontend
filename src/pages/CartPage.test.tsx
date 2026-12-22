@@ -44,7 +44,7 @@ describe('cart', () => {
     expect(total).toHaveTextContent('₹300')
     await user.click(screen.getByRole('button', { name: 'One less Aravana' }))
     expect(total).toHaveTextContent('₹200')
-    expect(screen.getByRole('button', { name: 'One less Aravana' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'One less Aravana' })).toHaveAttribute('aria-disabled', 'true')
 
     await user.click(screen.getByRole('button', { name: 'Remove Aravana' }))
     expect(total).toHaveTextContent('₹100')
@@ -173,11 +173,13 @@ describe('placing the order', () => {
     const release = holdCreateOrder()
 
     await user.dblClick(screen.getByRole('button', { name: 'Place order' }))
-    expect(screen.getByRole('button', { name: 'Placing order…' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Placing order…' })).toHaveAttribute('aria-disabled', 'true')
     await waitFor(() => expect(screen.getByRole('button', { name: 'Remove Aravana' })).toBeDisabled())
+    await user.type(screen.getByLabelText('Name'), '{Enter}{Enter}')
 
     release()
     expect(await screen.findByRole('heading', { name: 'Order confirmation' })).toBeInTheDocument()
+    expect(mockApi.createOrder).toHaveBeenCalledOnce()
     expect(await countOrders()).toBe(before + 1)
 
     const { orders } = await mockApi.getOrders({ page: 1, pageSize: 1 })
@@ -188,6 +190,18 @@ describe('placing the order', () => {
 
     await user.click(screen.getByRole('link', { name: 'Cart (0)' }))
     expect(screen.getByText('Your cart is empty.')).toBeInTheDocument()
+  })
+
+  test('the skip link moves to the content and keeps the confirmation', async () => {
+    const { user } = await openFilledCart()
+    await user.click(screen.getByRole('button', { name: 'Place order' }))
+    const orderNumber = await screen.findByText(/^PRD-/)
+
+    screen.getByRole('link', { name: 'Skip to content' }).focus()
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('main')).toHaveFocus()
+    expect(window.location.hash).toBe('')
+    expect(orderNumber).toBeInTheDocument()
   })
 
   test('a failure keeps the cart and form, and a retry works', async () => {
@@ -217,7 +231,7 @@ describe('placing the order', () => {
     await user.click(screen.getByRole('link', { name: 'Add more items' }))
     expect(await screen.findByRole('button', { name: 'Add Aravana' })).toBeDisabled()
     await user.click(screen.getByRole('link', { name: 'Cart (3)' }))
-    expect(screen.getByRole('button', { name: 'Placing order…' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Placing order…' })).toHaveAttribute('aria-disabled', 'true')
 
     mockApi.setMockNetwork({ failureRate: 1 })
     release()

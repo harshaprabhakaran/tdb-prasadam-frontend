@@ -37,7 +37,7 @@ export default function ItemList({ temple, items, search }: ItemListProps) {
 
   return (
     <>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul role="list" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {matches.map((item) => {
           const quantity = cart.lines.find(({ itemId }) => itemId === item.id)?.quantity ?? 0
           return (
@@ -57,9 +57,10 @@ export default function ItemList({ temple, items, search }: ItemListProps) {
               <button
                 type="button"
                 aria-label={`Add ${item.name}`}
-                disabled={isPlacing || quantity === MAX_QUANTITY}
+                disabled={isPlacing}
+                aria-disabled={quantity === MAX_QUANTITY}
                 onClick={() => addItem(item)}
-                className="min-h-11 cursor-pointer rounded-md bg-primary px-5 font-medium text-white hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-11 cursor-pointer rounded-md bg-primary px-5 font-medium text-white hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
               >
                 Add
               </button>
