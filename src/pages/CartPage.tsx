@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import CartLines from '../components/CartLines'
 import OrderForm from '../components/OrderForm'
+import PageHeading from '../components/PageHeading'
 import StatusMessage from '../components/StatusMessage'
 import { selectCart } from '../store/cartSlice'
 import { useAppSelector } from '../store/store'
@@ -11,7 +12,7 @@ export default function CartPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold text-primary">Your cart</h1>
+      <PageHeading title="Your cart" />
       {hasItems && <p className="mt-1 text-muted">Collect at {temple.name}</p>}
       <Link
         to={temple ? `/?temple=${temple.id}` : '/'}
