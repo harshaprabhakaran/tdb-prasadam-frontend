@@ -115,7 +115,7 @@ export default function OrdersPage() {
 
       <OrderFilterBar
         filters={filters}
-        onChange={(name, value) => updateParam(name, value, name === 'phone')}
+        onChange={(name, value) => updateParam(name, value, name !== 'status')}
         onClear={() => {
           setSearchParams({})
           setCancelledId('')
