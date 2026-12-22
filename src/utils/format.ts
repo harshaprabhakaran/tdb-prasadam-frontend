@@ -1,4 +1,4 @@
-import { format } from 'date-fns'
+import { format, parseISO } from 'date-fns'
 
 const rupees = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -12,4 +12,8 @@ export function formatRupees(amount: number) {
 
 export function toDateValue(date: Date) {
   return format(date, 'yyyy-MM-dd')
+}
+
+export function formatDate(dateValue: string) {
+  return format(parseISO(dateValue), 'EEEE, d MMMM yyyy')
 }
