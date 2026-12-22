@@ -1,6 +1,6 @@
 import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react'
 import * as mockApi from './mockApi'
-import type { Counter, Item, Temple } from './types'
+import type { Counter, CreateOrderRequest, Item, Order, Temple } from './types'
 
 type ApiError = { message: string }
 
@@ -25,7 +25,16 @@ export const prasadamApi = createApi({
     getCounters: builder.query<Counter[], string>({
       queryFn: (templeId) => toResult(mockApi.getCounters(templeId)),
     }),
+    createOrder: builder.mutation<Order, CreateOrderRequest>({
+      queryFn: (request) => toResult(mockApi.createOrder(request)),
+    }),
   }),
 })
 
-export const { useGetTemplesQuery, useGetItemsQuery, useGetCountersQuery } = prasadamApi
+export const { useGetTemplesQuery, useGetItemsQuery, useGetCountersQuery, useCreateOrderMutation } =
+  prasadamApi
+
+export function usePlaceOrder() {
+  const [placeOrder, { isLoading, error }] = useCreateOrderMutation({ fixedCacheKey: 'place-order' })
+  return { placeOrder, isPlacing: isLoading, error }
+}

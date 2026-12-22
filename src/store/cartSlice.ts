@@ -33,9 +33,10 @@ const cartSlice = createSlice({
       const line = cart.lines.find(({ itemId }) => itemId === item.id)
       if (!line) {
         cart.lines.push({ itemId: item.id, name: item.name, price: item.price, quantity: 1 })
-      } else if (line.quantity < MAX_QUANTITY) {
-        line.quantity += 1
+        return
       }
+      line.price = item.price
+      if (line.quantity < MAX_QUANTITY) line.quantity += 1
     },
     quantityChanged(cart, { payload }: PayloadAction<{ itemId: string; quantity: number }>) {
       const line = cart.lines.find(({ itemId }) => itemId === payload.itemId)
@@ -46,6 +47,9 @@ const cartSlice = createSlice({
     itemRemoved(cart, { payload: itemId }: PayloadAction<string>) {
       cart.lines = cart.lines.filter((line) => line.itemId !== itemId)
     },
+    cartCleared() {
+      return emptyCart
+    },
   },
   selectors: {
     selectCart: (cart) => cart,
@@ -54,6 +58,6 @@ const cartSlice = createSlice({
   },
 })
 
-export const { itemAdded, quantityChanged, itemRemoved } = cartSlice.actions
+export const { itemAdded, quantityChanged, itemRemoved, cartCleared } = cartSlice.actions
 export const { selectCart, selectCartCount, selectCartTotal } = cartSlice.selectors
 export default cartSlice.reducer

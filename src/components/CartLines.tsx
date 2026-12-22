@@ -1,3 +1,4 @@
+import { usePlaceOrder } from '../api/prasadamApi'
 import {
   itemRemoved,
   MAX_QUANTITY,
@@ -14,6 +15,7 @@ const stepButton =
 export default function CartLines() {
   const dispatch = useAppDispatch()
   const { lines } = useAppSelector(selectCart)
+  const { isPlacing } = usePlaceOrder()
   const total = useAppSelector(selectCartTotal)
 
   return (
@@ -32,7 +34,7 @@ export default function CartLines() {
               <button
                 type="button"
                 aria-label={`One less ${name}`}
-                disabled={quantity === 1}
+                disabled={isPlacing || quantity === 1}
                 onClick={() => dispatch(quantityChanged({ itemId, quantity: quantity - 1 }))}
                 className={stepButton}
               >
@@ -42,7 +44,7 @@ export default function CartLines() {
               <button
                 type="button"
                 aria-label={`One more ${name}`}
-                disabled={quantity === MAX_QUANTITY}
+                disabled={isPlacing || quantity === MAX_QUANTITY}
                 onClick={() => dispatch(quantityChanged({ itemId, quantity: quantity + 1 }))}
                 className={stepButton}
               >
@@ -51,8 +53,9 @@ export default function CartLines() {
               <button
                 type="button"
                 aria-label={`Remove ${name}`}
+                disabled={isPlacing}
                 onClick={() => dispatch(itemRemoved(itemId))}
-                className="ml-auto min-h-11 cursor-pointer px-2 font-medium text-danger underline"
+                className="ml-auto min-h-11 cursor-pointer px-2 font-medium text-danger underline disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Remove
               </button>

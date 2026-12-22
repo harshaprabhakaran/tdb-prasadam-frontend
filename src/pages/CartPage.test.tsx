@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { addDays, format, subDays } from 'date-fns'
 import * as mockApi from '../api/mockApi'
@@ -82,7 +82,7 @@ describe('order form', () => {
   test('shows a message next to each empty field', async () => {
     const user = userEvent.setup()
     await openCart(user)
-    await user.click(screen.getByRole('button', { name: 'Check details' }))
+    await user.click(screen.getByRole('button', { name: 'Place order' }))
 
     expect(await screen.findByText('Enter your name.')).toBeInTheDocument()
     expect(screen.getByLabelText('Name')).toHaveAccessibleDescription('Enter your name.')
@@ -111,22 +111,11 @@ describe('order form', () => {
     await fillForm(user)
     await user.clear(screen.getByLabelText(label))
     await user.type(screen.getByLabelText(label), value)
-    await user.click(screen.getByRole('button', { name: 'Check details' }))
+    await user.click(screen.getByRole('button', { name: 'Place order' }))
 
     expect(await screen.findByText(message)).toBeInTheDocument()
     expect(screen.getByLabelText(label)).toBeInvalid()
-    expect(screen.queryByText(/details are complete/)).not.toBeInTheDocument()
-  })
-
-  test('accepts valid details and says that no order was placed', async () => {
-    const user = userEvent.setup()
-    const createOrder = vi.spyOn(mockApi, 'createOrder')
-    await openCart(user)
-    await fillForm(user)
-    await user.click(screen.getByRole('button', { name: 'Check details' }))
-
-    expect(await screen.findByText(/No order has been placed/)).toBeInTheDocument()
-    expect(createOrder).not.toHaveBeenCalled()
+    expect(screen.getByRole('heading', { name: 'Your cart' })).toBeInTheDocument()
   })
 
   test('recovers with Try again when the counters fail', async () => {
@@ -140,5 +129,110 @@ describe('order form', () => {
     expect(alert).toHaveTextContent('We could not load the counters.')
     await user.click(within(alert).getByRole('button', { name: 'Try again' }))
     expect(await screen.findByRole('option', { name: 'Pampa Counter' })).toBeInTheDocument()
+  })
+})
+
+describe('placing the order', () => {
+  const countOrders = async () => (await mockApi.getOrders({ page: 1, pageSize: 1 })).total
+
+  async function openFilledCart() {
+    const user = userEvent.setup()
+    await openCart(user)
+    await fillForm(user)
+    return { user, before: await countOrders() }
+  }
+
+  function holdCreateOrder() {
+    const { createOrder } = mockApi
+    let release = () => {}
+    const held = new Promise((resolve) => {
+      release = () => resolve(null)
+    })
+    vi.spyOn(mockApi, 'createOrder').mockImplementation(async (request) => {
+      await held
+      return createOrder(request)
+    })
+    return release
+  }
+
+  test('a double click creates one order, shows it and empties the cart', async () => {
+    const { user, before } = await openFilledCart()
+    const release = holdCreateOrder()
+
+    await user.dblClick(screen.getByRole('button', { name: 'Place order' }))
+    expect(screen.getByRole('button', { name: 'Placing order…' })).toBeDisabled()
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Remove Aravana' })).toBeDisabled())
+
+    release()
+    expect(await screen.findByRole('heading', { name: 'Order confirmation' })).toBeInTheDocument()
+    expect(await countOrders()).toBe(before + 1)
+
+    const { orders } = await mockApi.getOrders({ page: 1, pageSize: 1 })
+    expect(orders).toMatchObject([{ devoteeName: 'Test Devotee', phone: '9000012345', total: 250 }])
+    expect(screen.getByText(orders[0].id)).toBeInTheDocument()
+    expect(screen.getByText('Pampa Counter')).toBeInTheDocument()
+    expect(screen.getByText('Total').closest('p')).toHaveTextContent('₹250')
+
+    await user.click(screen.getByRole('link', { name: 'Cart (0)' }))
+    expect(screen.getByText('Your cart is empty.')).toBeInTheDocument()
+  })
+
+  test('a failure keeps the cart and form, and a retry works', async () => {
+    const { user, before } = await openFilledCart()
+    mockApi.setMockNetwork({ failureRate: 1 })
+    await user.click(screen.getByRole('button', { name: 'Place order' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('The temple server did not respond.')
+    expect(screen.getByText('Total').closest('p')).toHaveTextContent('₹250')
+    expect(screen.getByLabelText('Name')).toHaveValue('Test Devotee')
+    expect(screen.getByLabelText('Phone number')).toHaveValue('+91 90000 12345')
+    expect(screen.getByLabelText('Collection counter')).toHaveValue('sab-pampa')
+    expect(screen.getByLabelText('Collection date')).toHaveValue(toDateValue(new Date()))
+
+    mockApi.setMockNetwork({ failureRate: 0 })
+    await user.click(await screen.findByRole('button', { name: 'Place order' }))
+    expect(await screen.findByRole('heading', { name: 'Order confirmation' })).toBeInTheDocument()
+    expect(await countOrders()).toBe(before + 1)
+  })
+
+  test('a failure is still shown after leaving and returning', async () => {
+    const { user } = await openFilledCart()
+    const release = holdCreateOrder()
+    await user.click(screen.getByRole('button', { name: 'Place order' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Remove Aravana' })).toBeDisabled())
+
+    await user.click(screen.getByRole('link', { name: 'Add more items' }))
+    expect(await screen.findByRole('button', { name: 'Add Aravana' })).toBeDisabled()
+    await user.click(screen.getByRole('link', { name: 'Cart (3)' }))
+    expect(screen.getByRole('button', { name: 'Placing order…' })).toBeDisabled()
+
+    mockApi.setMockNetwork({ failureRate: 1 })
+    release()
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'We could not place your order. The temple server did not respond. Your cart is still here.',
+    )
+    expect(screen.getByRole('button', { name: 'Place order' })).toBeEnabled()
+  })
+
+  test('a retry repeats the request id until the order changes', async () => {
+    const { user } = await openFilledCart()
+    const createOrder = vi
+      .spyOn(mockApi, 'createOrder')
+      .mockRejectedValue(new Error('An item in this order is not available.'))
+    const placeAttempt = async (attempt: number) => {
+      await user.click(screen.getByRole('button', { name: 'Place order' }))
+      await waitFor(() => expect(createOrder).toHaveBeenCalledTimes(attempt))
+      await screen.findByRole('button', { name: 'Place order' })
+      expect(screen.getByRole('alert')).toHaveTextContent('An item in this order is not available.')
+    }
+
+    await placeAttempt(1)
+    await placeAttempt(2)
+    await user.click(screen.getByRole('button', { name: 'One more Appam' }))
+    await placeAttempt(3)
+
+    const [first, second, third] = createOrder.mock.calls.map(([request]) => request.requestId)
+    expect(second).toBe(first)
+    expect(third).not.toBe(first)
   })
 })
