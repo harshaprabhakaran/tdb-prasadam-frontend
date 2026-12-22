@@ -44,7 +44,7 @@ describe('cart', () => {
     expect(total).toHaveTextContent('₹300')
     await user.click(screen.getByRole('button', { name: 'One less Aravana' }))
     expect(total).toHaveTextContent('₹200')
-    expect(screen.getByRole('button', { name: 'One less Aravana' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'One less Aravana' })).toHaveAttribute('aria-disabled', 'true')
 
     await user.click(screen.getByRole('button', { name: 'Remove Aravana' }))
     expect(total).toHaveTextContent('₹100')
@@ -173,7 +173,7 @@ describe('placing the order', () => {
     const release = holdCreateOrder()
 
     await user.dblClick(screen.getByRole('button', { name: 'Place order' }))
-    expect(screen.getByRole('button', { name: 'Placing order…' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Placing order…' })).toHaveAttribute('aria-disabled', 'true')
     await waitFor(() => expect(screen.getByRole('button', { name: 'Remove Aravana' })).toBeDisabled())
 
     release()
@@ -217,7 +217,7 @@ describe('placing the order', () => {
     await user.click(screen.getByRole('link', { name: 'Add more items' }))
     expect(await screen.findByRole('button', { name: 'Add Aravana' })).toBeDisabled()
     await user.click(screen.getByRole('link', { name: 'Cart (3)' }))
-    expect(screen.getByRole('button', { name: 'Placing order…' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Placing order…' })).toHaveAttribute('aria-disabled', 'true')
 
     mockApi.setMockNetwork({ failureRate: 1 })
     release()

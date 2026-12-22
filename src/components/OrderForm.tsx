@@ -30,6 +30,7 @@ export default function OrderForm({ templeId }: OrderFormProps) {
   const {
     register,
     handleSubmit,
+    setFocus,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(orderSchema),
@@ -71,7 +72,10 @@ export default function OrderForm({ templeId }: OrderFormProps) {
   const isBusy = isSubmitting || isPlacing
 
   return (
-    <form noValidate onSubmit={(event) => handleSubmit(submitOrder)(event)} className="grid gap-4">
+    <form noValidate onSubmit={(event) => {
+        if (isBusy) event.preventDefault()
+        else void handleSubmit(submitOrder)(event)
+      }} className="grid gap-4">
       <FormField id="devoteeName" label="Name" error={errors.devoteeName?.message}>
         <input type="text" autoComplete="name" {...fieldProps('devoteeName')} />
       </FormField>
@@ -91,7 +95,10 @@ export default function OrderForm({ templeId }: OrderFormProps) {
         </select>
       </FormField>
       {countersQuery.isError && (
-        <StatusMessage message="We could not load the counters." onRetry={countersQuery.refetch} />
+        <StatusMessage message="We could not load the counters." onRetry={() => {
+            setFocus('counterId')
+            void countersQuery.refetch()
+          }} />
       )}
 
       <FormField id="collectionDate" label="Collection date" error={errors.collectionDate?.message}>
@@ -105,11 +112,16 @@ export default function OrderForm({ templeId }: OrderFormProps) {
 
       <button
         type="submit"
-        disabled={isBusy}
-        className="min-h-11 cursor-pointer rounded-md bg-primary px-5 font-medium text-white hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
+        aria-disabled={isBusy}
+        className="min-h-11 cursor-pointer rounded-md bg-primary px-5 font-medium text-white hover:bg-primary-dark aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
       >
         {isBusy ? 'Placing order…' : 'Place order'}
       </button>
+      {Object.keys(errors).length > 0 && (
+        <p role="alert" className="text-danger">
+          Some details need to be corrected.
+        </p>
+      )}
       {orderError && (
         <p role="alert" className="text-danger">
           We could not place your order. {orderError.message} Your cart is still here.
