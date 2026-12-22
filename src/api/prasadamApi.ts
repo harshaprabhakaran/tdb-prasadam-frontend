@@ -1,6 +1,6 @@
 import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react'
 import * as mockApi from './mockApi'
-import type { Item, Temple } from './types'
+import type { Counter, Item, Temple } from './types'
 
 type ApiError = { message: string }
 
@@ -22,7 +22,10 @@ export const prasadamApi = createApi({
     getItems: builder.query<Item[], string>({
       queryFn: (templeId) => toResult(mockApi.getItems(templeId)),
     }),
+    getCounters: builder.query<Counter[], string>({
+      queryFn: (templeId) => toResult(mockApi.getCounters(templeId)),
+    }),
   }),
 })
 
-export const { useGetTemplesQuery, useGetItemsQuery } = prasadamApi
+export const { useGetTemplesQuery, useGetItemsQuery, useGetCountersQuery } = prasadamApi

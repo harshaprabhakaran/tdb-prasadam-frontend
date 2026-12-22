@@ -8,9 +8,9 @@ export default function ItemsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const templesQuery = useGetTemplesQuery(undefined)
   const temples = templesQuery.data ?? []
-  const templeId = temples.find(({ id }) => id === searchParams.get('temple'))?.id ?? temples.at(0)?.id
+  const temple = temples.find(({ id }) => id === searchParams.get('temple')) ?? temples.at(0)
   const search = searchParams.get('search') ?? ''
-  const itemsQuery = useGetItemsQuery(templeId ?? skipToken)
+  const itemsQuery = useGetItemsQuery(temple?.id ?? skipToken)
 
   function updateParam(name: string, value: string, replace: boolean) {
     setSearchParams(
@@ -31,9 +31,9 @@ export default function ItemsPage() {
     if (itemsQuery.isError) {
       return <StatusMessage message="We could not load the prasadam items." onRetry={itemsQuery.refetch} />
     }
-    if (templesQuery.isLoading) return <StatusMessage message="Loading temples…" />
+    if (!temple) return <StatusMessage message="Loading temples…" />
     if (!itemsQuery.currentData) return <StatusMessage message="Loading prasadam items…" />
-    return <ItemList items={itemsQuery.currentData} search={search.trim()} />
+    return <ItemList temple={temple} items={itemsQuery.currentData} search={search.trim()} />
   }
 
   return (
@@ -46,14 +46,14 @@ export default function ItemsPage() {
           Temple
           <select
             name="temple"
-            value={templeId ?? ''}
+            value={temple?.id ?? ''}
             disabled={temples.length === 0}
             onChange={(event) => updateParam('temple', event.target.value, false)}
             className="min-h-11 w-full rounded-md border border-muted bg-surface px-3 font-normal disabled:opacity-60"
           >
-            {temples.map((temple) => (
-              <option key={temple.id} value={temple.id}>
-                {temple.name}
+            {temples.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
               </option>
             ))}
           </select>
