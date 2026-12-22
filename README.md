@@ -27,14 +27,13 @@ npm run dev
 
 There is no backend. `src/api/mockApi.ts` keeps temples, items, counters and orders in memory, so a page refresh resets them. Every call takes 200 to 1000 ms and 10% of calls fail.
 
-Set `VITE_API_FAILURE_RATE` to a number from 0 to 1 to change how often calls fail:
+To change how often calls fail, create a file named `.env.local` in the project folder with a number from 0 to 1, then restart `npm run dev`:
 
 ```
-VITE_API_FAILURE_RATE=1 npm run dev
-VITE_API_FAILURE_RATE=0 npm run dev
+VITE_API_FAILURE_RATE=1
 ```
 
-It can also go in a `.env.local` file.
+With 1 every call fails, with 0 none do. Git ignores this file. Delete it to go back to 10%.
 
 ## Check
 
