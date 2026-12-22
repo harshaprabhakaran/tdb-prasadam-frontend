@@ -9,6 +9,8 @@ The `main` branch starts as the base project. Each feature arrives in its own pu
 - React and TypeScript (strict)
 - Vite
 - Tailwind CSS
+- React Router
+- Redux Toolkit with RTK Query
 - Vitest and React Testing Library
 - ESLint
 
@@ -20,6 +22,19 @@ Needs Node.js 22.22.2 or newer in the 22 line, or 24.15 or newer in the 24 line.
 npm install
 npm run dev
 ```
+
+## Mock API
+
+There is no backend. `src/api/mockApi.ts` keeps temples, items, counters and orders in memory, so a page refresh resets them. Every call takes 200 to 1000 ms and 10% of calls fail.
+
+Set `VITE_API_FAILURE_RATE` to a number from 0 to 1 to change how often calls fail:
+
+```
+VITE_API_FAILURE_RATE=1 npm run dev
+VITE_API_FAILURE_RATE=0 npm run dev
+```
+
+It can also go in a `.env.local` file.
 
 ## Check
 
