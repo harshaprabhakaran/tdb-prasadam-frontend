@@ -8,7 +8,8 @@ afterEach(() => {
 })
 
 test('loads the first temple and shows its active items with prices', async () => {
-  renderApp()
+  mockApi.setMockNetwork({ minDelay: 50, maxDelay: 50 })
+  await renderApp()
   expect(screen.getByRole('status')).toHaveTextContent('Loading temples')
 
   const aravana = await screen.findByText('Aravana')
@@ -19,7 +20,7 @@ test('loads the first temple and shows its active items with prices', async () =
 
 test('typing "ara" shows Aravana and hides items that do not match', async () => {
   const user = userEvent.setup()
-  renderApp()
+  await renderApp()
   await screen.findByText('Appam')
 
   const search = screen.getByRole('searchbox', { name: 'Search items' })
@@ -32,13 +33,13 @@ test('typing "ara" shows Aravana and hides items that do not match', async () =>
 })
 
 test('ignores case and outer spaces in the search', async () => {
-  renderApp('/?search=%20ARA%20')
+  await renderApp('/?search=%20ARA%20')
   expect(await screen.findByText('Aravana')).toBeInTheDocument()
   expect(screen.getAllByRole('listitem')).toHaveLength(1)
 })
 
 test('says when nothing matches, also for an inactive item', async () => {
-  renderApp('/?search=aval')
+  await renderApp('/?search=aval')
   expect(await screen.findByText('No prasadam matches “aval”.')).toBeInTheDocument()
   expect(screen.queryByRole('list')).not.toBeInTheDocument()
 })
@@ -49,7 +50,7 @@ test.each([
 ] as const)('recovers with Try again when %s fails', async (name, message) => {
   const user = userEvent.setup()
   vi.spyOn(mockApi, name).mockRejectedValueOnce(new Error('Network down'))
-  renderApp()
+  await renderApp()
 
   expect(await screen.findByRole('alert')).toHaveTextContent(message)
   await user.click(screen.getByRole('button', { name: 'Try again' }))
@@ -59,7 +60,7 @@ test.each([
 
 test('changing temple removes the old items before the new ones arrive', async () => {
   const user = userEvent.setup()
-  renderApp()
+  await renderApp()
   await screen.findByText('Aravana')
 
   mockApi.setMockNetwork({ minDelay: 50, maxDelay: 50 })
@@ -71,10 +72,10 @@ test('changing temple removes the old items before the new ones arrive', async (
 })
 
 test('opens the temple in the address and falls back to the first for an unknown one', async () => {
-  const { unmount } = renderApp('/?temple=ettumanoor')
+  const { closeApp } = await renderApp('/?temple=ettumanoor')
   expect(await screen.findByText('Ney Payasam')).toBeInTheDocument()
-  unmount()
+  await closeApp()
 
-  renderApp('/?temple=missing')
+  await renderApp('/?temple=missing')
   expect(await screen.findByText('Aravana')).toBeInTheDocument()
 })

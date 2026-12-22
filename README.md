@@ -11,6 +11,9 @@ The `main` branch starts as the base project. Each feature arrives in its own pu
 - Tailwind CSS
 - React Router
 - Redux Toolkit with RTK Query
+- redux-persist, which keeps the cart in the browser
+- React Hook Form and Zod
+- Radix UI alert dialog
 - Vitest and React Testing Library
 - ESLint
 
