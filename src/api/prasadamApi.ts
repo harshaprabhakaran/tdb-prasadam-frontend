@@ -1,0 +1,28 @@
+import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react'
+import * as mockApi from './mockApi'
+import type { Item, Temple } from './types'
+
+type ApiError = { message: string }
+
+async function toResult<T>(call: Promise<T>): Promise<{ data: T } | { error: ApiError }> {
+  try {
+    return { data: await call }
+  } catch (error) {
+    return { error: { message: error instanceof Error ? error.message : 'Something went wrong.' } }
+  }
+}
+
+export const prasadamApi = createApi({
+  reducerPath: 'prasadamApi',
+  baseQuery: fakeBaseQuery<ApiError>(),
+  endpoints: (builder) => ({
+    getTemples: builder.query<Temple[], undefined>({
+      queryFn: () => toResult(mockApi.getTemples()),
+    }),
+    getItems: builder.query<Item[], string>({
+      queryFn: (templeId) => toResult(mockApi.getItems(templeId)),
+    }),
+  }),
+})
+
+export const { useGetTemplesQuery, useGetItemsQuery } = prasadamApi
