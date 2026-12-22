@@ -1,9 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { nanoid } from '@reduxjs/toolkit'
 import { addDays } from 'date-fns'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useNavigate } from 'react-router-dom'
 import type { z } from 'zod'
-import { useGetCountersQuery } from '../api/prasadamApi'
+import { useGetCountersQuery, usePlaceOrder } from '../api/prasadamApi'
+import { cartCleared, selectCart } from '../store/cartSlice'
+import { useAppDispatch, useAppSelector } from '../store/store'
 import { toDateValue } from '../utils/format'
 import { MAX_DAYS_AHEAD, orderSchema } from '../utils/orderSchema'
 import FormField from './FormField'
@@ -17,12 +21,17 @@ type OrderFormProps = {
 }
 
 export default function OrderForm({ templeId }: OrderFormProps) {
-  const [isChecked, setIsChecked] = useState(false)
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+  const { lines } = useAppSelector(selectCart)
+  const { placeOrder, isPlacing } = usePlaceOrder()
+  const [orderError, setOrderError] = useState('')
+  const lastAttempt = useRef({ contents: '', requestId: '' })
   const countersQuery = useGetCountersQuery(templeId)
   const {
     register,
     handleSubmit,
-    formState: { errors, isValid },
+    formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(orderSchema),
     defaultValues: { devoteeName: '', phone: '', counterId: '', collectionDate: '' },
@@ -38,8 +47,36 @@ export default function OrderForm({ templeId }: OrderFormProps) {
     }
   }
 
+  async function submitOrder(details: z.output<typeof orderSchema>) {
+    const order = {
+      ...details,
+      templeId,
+      lines: lines.map(({ itemId, quantity }) => ({ itemId, quantity })),
+    }
+    const contents = JSON.stringify(order)
+    if (lastAttempt.current.contents !== contents) {
+      lastAttempt.current = { contents, requestId: nanoid() }
+    }
+
+    setOrderError('')
+    const { data, error } = await placeOrder({ ...order, requestId: lastAttempt.current.requestId })
+    if (error) {
+      setOrderError(error.message ?? 'Something went wrong.')
+      return
+    }
+
+    const { id, templeName, counterName, collectionDate, lines: orderLines, total } = data
+    navigate('/confirmation', {
+      replace: true,
+      state: { id, templeName, counterName, collectionDate, lines: orderLines, total },
+    })
+    dispatch(cartCleared())
+  }
+
+  const isBusy = isSubmitting || isPlacing
+
   return (
-    <form noValidate onSubmit={handleSubmit(() => setIsChecked(true))} className="grid gap-4">
+    <form noValidate onSubmit={(event) => handleSubmit(submitOrder)(event)} className="grid gap-4">
       <FormField id="devoteeName" label="Name" error={errors.devoteeName?.message}>
         <input type="text" autoComplete="name" {...fieldProps('devoteeName')} />
       </FormField>
@@ -73,13 +110,14 @@ export default function OrderForm({ templeId }: OrderFormProps) {
 
       <button
         type="submit"
-        className="min-h-11 cursor-pointer rounded-md bg-primary px-5 font-medium text-white hover:bg-primary-dark"
+        disabled={isBusy}
+        className="min-h-11 cursor-pointer rounded-md bg-primary px-5 font-medium text-white hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
       >
-        Check details
+        {isBusy ? 'Placing order…' : 'Place order'}
       </button>
-      {isChecked && isValid && (
-        <p role="status" className="text-success">
-          Your details are complete. No order has been placed: ordering is not available yet.
+      {orderError && (
+        <p role="alert" className="text-danger">
+          We could not place your order. {orderError} Your cart and details are still here.
         </p>
       )}
     </form>

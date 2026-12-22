@@ -47,6 +47,9 @@ const cartSlice = createSlice({
     itemRemoved(cart, { payload: itemId }: PayloadAction<string>) {
       cart.lines = cart.lines.filter((line) => line.itemId !== itemId)
     },
+    cartCleared() {
+      return emptyCart
+    },
   },
   selectors: {
     selectCart: (cart) => cart,
@@ -55,6 +58,6 @@ const cartSlice = createSlice({
   },
 })
 
-export const { itemAdded, quantityChanged, itemRemoved } = cartSlice.actions
+export const { itemAdded, quantityChanged, itemRemoved, cartCleared } = cartSlice.actions
 export const { selectCart, selectCartCount, selectCartTotal } = cartSlice.selectors
 export default cartSlice.reducer
