@@ -142,8 +142,7 @@ describe('placing the order', () => {
     return { user, before: await countOrders() }
   }
 
-  test('a double click creates one order, shows it and empties the cart', async () => {
-    const { user, before } = await openFilledCart()
+  function holdCreateOrder() {
     const { createOrder } = mockApi
     let release = () => {}
     const held = new Promise((resolve) => {
@@ -153,6 +152,12 @@ describe('placing the order', () => {
       await held
       return createOrder(request)
     })
+    return release
+  }
+
+  test('a double click creates one order, shows it and empties the cart', async () => {
+    const { user, before } = await openFilledCart()
+    const release = holdCreateOrder()
 
     await user.dblClick(screen.getByRole('button', { name: 'Place order' }))
     expect(screen.getByRole('button', { name: 'Placing order…' })).toBeDisabled()
@@ -185,9 +190,28 @@ describe('placing the order', () => {
     expect(screen.getByLabelText('Collection date')).toHaveValue(toDateValue(new Date()))
 
     mockApi.setMockNetwork({ failureRate: 0 })
-    await user.click(screen.getByRole('button', { name: 'Place order' }))
+    await user.click(await screen.findByRole('button', { name: 'Place order' }))
     expect(await screen.findByRole('heading', { name: 'Order confirmation' })).toBeInTheDocument()
     expect(await countOrders()).toBe(before + 1)
+  })
+
+  test('a failure is still shown after leaving and returning', async () => {
+    const { user } = await openFilledCart()
+    const release = holdCreateOrder()
+    await user.click(screen.getByRole('button', { name: 'Place order' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Remove Aravana' })).toBeDisabled())
+
+    await user.click(screen.getByRole('link', { name: 'Add more items' }))
+    expect(await screen.findByRole('button', { name: 'Add Aravana' })).toBeDisabled()
+    await user.click(screen.getByRole('link', { name: 'Cart (3)' }))
+    expect(screen.getByRole('button', { name: 'Placing order…' })).toBeDisabled()
+
+    mockApi.setMockNetwork({ failureRate: 1 })
+    release()
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'We could not place your order. The temple server did not respond. Your cart is still here.',
+    )
+    expect(screen.getByRole('button', { name: 'Place order' })).toBeEnabled()
   })
 
   test('a retry repeats the request id until the order changes', async () => {
@@ -195,15 +219,17 @@ describe('placing the order', () => {
     const createOrder = vi
       .spyOn(mockApi, 'createOrder')
       .mockRejectedValue(new Error('An item in this order is not available.'))
-    const place = async () => {
+    const placeAttempt = async (attempt: number) => {
       await user.click(screen.getByRole('button', { name: 'Place order' }))
-      expect(await screen.findByRole('alert')).toHaveTextContent('An item in this order is not available.')
+      await waitFor(() => expect(createOrder).toHaveBeenCalledTimes(attempt))
+      await screen.findByRole('button', { name: 'Place order' })
+      expect(screen.getByRole('alert')).toHaveTextContent('An item in this order is not available.')
     }
 
-    await place()
-    await place()
+    await placeAttempt(1)
+    await placeAttempt(2)
     await user.click(screen.getByRole('button', { name: 'One more Appam' }))
-    await place()
+    await placeAttempt(3)
 
     const [first, second, third] = createOrder.mock.calls.map(([request]) => request.requestId)
     expect(second).toBe(first)

@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { nanoid } from '@reduxjs/toolkit'
 import { addDays } from 'date-fns'
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import type { z } from 'zod'
@@ -24,8 +24,7 @@ export default function OrderForm({ templeId }: OrderFormProps) {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const { lines } = useAppSelector(selectCart)
-  const { placeOrder, isPlacing } = usePlaceOrder()
-  const [orderError, setOrderError] = useState('')
+  const { placeOrder, isPlacing, error: orderError } = usePlaceOrder()
   const lastAttempt = useRef({ contents: '', requestId: '' })
   const countersQuery = useGetCountersQuery(templeId)
   const {
@@ -58,12 +57,8 @@ export default function OrderForm({ templeId }: OrderFormProps) {
       lastAttempt.current = { contents, requestId: nanoid() }
     }
 
-    setOrderError('')
-    const { data, error } = await placeOrder({ ...order, requestId: lastAttempt.current.requestId })
-    if (error) {
-      setOrderError(error.message ?? 'Something went wrong.')
-      return
-    }
+    const { data } = await placeOrder({ ...order, requestId: lastAttempt.current.requestId })
+    if (!data) return
 
     const { id, templeName, counterName, collectionDate, lines: orderLines, total } = data
     navigate('/confirmation', {
@@ -117,7 +112,7 @@ export default function OrderForm({ templeId }: OrderFormProps) {
       </button>
       {orderError && (
         <p role="alert" className="text-danger">
-          We could not place your order. {orderError} Your cart and details are still here.
+          We could not place your order. {orderError.message} Your cart is still here.
         </p>
       )}
     </form>

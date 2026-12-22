@@ -35,6 +35,6 @@ export const { useGetTemplesQuery, useGetItemsQuery, useGetCountersQuery, useCre
   prasadamApi
 
 export function usePlaceOrder() {
-  const [placeOrder, { isLoading: isPlacing }] = useCreateOrderMutation({ fixedCacheKey: 'place-order' })
-  return { placeOrder, isPlacing }
+  const [placeOrder, { isLoading, error }] = useCreateOrderMutation({ fixedCacheKey: 'place-order' })
+  return { placeOrder, isPlacing: isLoading, error }
 }
