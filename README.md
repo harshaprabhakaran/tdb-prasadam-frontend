@@ -14,6 +14,7 @@ The `main` branch starts as the base project. Each feature arrives in its own pu
 - redux-persist, which keeps the cart in the browser
 - React Hook Form and Zod
 - Radix UI alert dialog
+- use-debounce
 - Vitest and React Testing Library
 - ESLint
 
