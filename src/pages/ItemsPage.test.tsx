@@ -8,7 +8,7 @@ afterEach(() => {
 })
 
 test('loads the first temple and shows its active items with prices', async () => {
-  mockApi.setMockNetwork({ minDelay: 50, maxDelay: 50 })
+  mockApi.setMockNetwork({ minDelay: 300, maxDelay: 300 })
   await renderApp()
   expect(screen.getByRole('status')).toHaveTextContent('Loading temples')
 
@@ -63,7 +63,7 @@ test('changing temple removes the old items before the new ones arrive', async (
   await renderApp()
   await screen.findByText('Aravana')
 
-  mockApi.setMockNetwork({ minDelay: 50, maxDelay: 50 })
+  mockApi.setMockNetwork({ minDelay: 300, maxDelay: 300 })
   await user.selectOptions(screen.getByRole('combobox', { name: 'Temple' }), 'Ettumanoor Mahadeva Temple')
   await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Loading prasadam items'))
   expect(screen.queryByText('Aravana')).not.toBeInTheDocument()
