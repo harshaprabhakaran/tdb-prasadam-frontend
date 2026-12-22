@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { nanoid } from '@reduxjs/toolkit'
 import { addDays } from 'date-fns'
-import { useRef } from 'react'
+import { useRef, type SubmitEvent } from 'react'
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import type { z } from 'zod'
@@ -71,11 +71,18 @@ export default function OrderForm({ templeId }: OrderFormProps) {
 
   const isBusy = isSubmitting || isPlacing
 
+  function submitOnce(event: SubmitEvent) {
+    if (isBusy) event.preventDefault()
+    else void handleSubmit(submitOrder)(event)
+  }
+
+  function retryCounters() {
+    setFocus('counterId')
+    void countersQuery.refetch()
+  }
+
   return (
-    <form noValidate onSubmit={(event) => {
-        if (isBusy) event.preventDefault()
-        else void handleSubmit(submitOrder)(event)
-      }} className="grid gap-4">
+    <form noValidate onSubmit={submitOnce} className="grid gap-4">
       <FormField id="devoteeName" label="Name" error={errors.devoteeName?.message}>
         <input type="text" autoComplete="name" {...fieldProps('devoteeName')} />
       </FormField>
@@ -95,10 +102,7 @@ export default function OrderForm({ templeId }: OrderFormProps) {
         </select>
       </FormField>
       {countersQuery.isError && (
-        <StatusMessage message="We could not load the counters." onRetry={() => {
-            setFocus('counterId')
-            void countersQuery.refetch()
-          }} />
+        <StatusMessage message="We could not load the counters." onRetry={retryCounters} />
       )}
 
       <FormField id="collectionDate" label="Collection date" error={errors.collectionDate?.message}>
