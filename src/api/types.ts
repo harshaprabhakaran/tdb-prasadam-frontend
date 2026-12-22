@@ -17,7 +17,9 @@ export type Counter = {
   name: string
 }
 
-export type OrderStatus = 'Placed' | 'Collected' | 'Cancelled'
+export const orderStatuses = ['Placed', 'Collected', 'Cancelled'] as const
+
+export type OrderStatus = (typeof orderStatuses)[number]
 
 export type OrderLine = {
   itemId: string
